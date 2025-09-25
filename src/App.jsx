@@ -413,7 +413,7 @@ const App = () => {
     saveFavorites(user.email, newFavorites);
   };
 
-  // Enhanced AI Summary Generation with realistic processing
+  // Enhanced AI Summary Generation with advanced content analysis
   const generateSummary = async (noteId) => {
     setIsGeneratingSummary(true);
 
@@ -426,20 +426,103 @@ const App = () => {
     try {
       // Simulate realistic AI processing time based on content length
       const processingTime = Math.min(
-        3000,
-        Math.max(1000, note.content.length * 10)
+        4000,
+        Math.max(1500, note.content.length * 15)
       );
       await new Promise((resolve) => setTimeout(resolve, processingTime));
 
-      // Generate more intelligent summaries based on content analysis
-      const sentences = note.content
-        .split(/[.!?]+/)
-        .filter((s) => s.trim().length > 10);
-      const words = note.content.toLowerCase().split(/\s+/);
-      const wordCount = words.length;
+      // Advanced content analysis
+      const content = note.content.trim();
+      const sentences = content
+        .split(/[.!?؟]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 10);
 
-      // Simple keyword extraction
+      const paragraphs = content
+        .split(/\n\s*\n/)
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0);
+
+      const words = content
+        .toLowerCase()
+        .replace(
+          /[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u0621-\u064A\u0660-\u0669a-z0-9\s]/gi,
+          " "
+        )
+        .split(/\s+/)
+        .filter((w) => w.length > 1);
+
+      const wordCount = words.length;
+      const avgSentenceLength =
+        sentences.length > 0 ? wordCount / sentences.length : 0;
+
+      // Enhanced keyword extraction with Arabic and English support
       const commonWords = new Set([
+        // Arabic stop words
+        "في",
+        "من",
+        "إلى",
+        "على",
+        "عن",
+        "مع",
+        "هذا",
+        "هذه",
+        "ذلك",
+        "تلك",
+        "التي",
+        "الذي",
+        "التي",
+        "التي",
+        "وهو",
+        "وهي",
+        "لقد",
+        "حيث",
+        "كما",
+        "أيضا",
+        "أيضاً",
+        "لكن",
+        "ولكن",
+        "إذا",
+        "كان",
+        "كانت",
+        "يكون",
+        "تكون",
+        "هناك",
+        "هنا",
+        "حول",
+        "خلال",
+        "بعد",
+        "قبل",
+        "بين",
+        "تحت",
+        "فوق",
+        "عند",
+        "عندما",
+        "كيف",
+        "ماذا",
+        "أين",
+        "متى",
+        "لماذا",
+        "مثل",
+        "غير",
+        "دون",
+        "بدون",
+        "ضد",
+        "نحو",
+        "تجاه",
+        "أثناء",
+        "بواسطة",
+        "وفقا",
+        "وفقاً",
+        "حسب",
+        "طبقا",
+        "طبقاً",
+        "أمام",
+        "خلف",
+        "يمين",
+        "يسار",
+        "شمال",
+        // English stop words
         "the",
         "a",
         "an",
@@ -492,40 +575,102 @@ const App = () => {
         "that",
         "these",
         "those",
+        "i",
+        "you",
+        "he",
+        "she",
+        "it",
+        "we",
+        "they",
+        "me",
+        "him",
+        "her",
+        "us",
+        "them",
+        "my",
+        "your",
+        "his",
+        "her",
+        "its",
+        "our",
+        "their",
       ]);
 
-      const keywords = words
-        .filter((word) => word.length > 3 && !commonWords.has(word))
-        .reduce((acc, word) => {
-          acc[word] = (acc[word] || 0) + 1;
-          return acc;
-        }, {});
+      // Calculate word frequency and importance
+      const wordFreq = {};
+      words.forEach((word) => {
+        if (!commonWords.has(word) && word.length > 2) {
+          wordFreq[word] = (wordFreq[word] || 0) + 1;
+        }
+      });
 
-      const topKeywords = Object.entries(keywords)
-        .sort(([, a], [, b]) => b - a)
-        .slice(0, 3)
-        .map(([word]) => word);
+      // Get top keywords with better scoring
+      const topKeywords = Object.entries(wordFreq)
+        .map(([word, freq]) => ({
+          word,
+          freq,
+          score: freq * (word.length > 4 ? 1.5 : 1), // Longer words get higher scores
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5)
+        .map((item) => item.word);
 
-      // Generate contextual summary
-      let summary;
+      // Extract key sentences using scoring algorithm
+      const sentenceScores = sentences.map((sentence) => {
+        let score = 0;
+        const sentWords = sentence.toLowerCase().split(/\s+/);
 
-      if (wordCount < 50) {
-        summary = `ملاحظة قصيرة تحتوي على ${wordCount} كلمة. المواضيع الرئيسية: ${topKeywords.join(
-          "، "
-        )}`;
-      } else if (wordCount < 200) {
-        summary = `ملاحظة متوسطة الطول (${wordCount} كلمة) تغطي النقاط الأساسية حول ${topKeywords
-          .slice(0, 2)
-          .join(" و")}. يحتوي النص على معلومات قيمة للمراجعة المستقبلية.`;
-      } else {
-        summary = `ملاحظة تفصيلية (${wordCount} كلمة) تتناول بعمق مواضيع ${topKeywords.join(
-          "، "
-        )}. النص يحتوي على ${
-          sentences.length
-        } جملة رئيسية مع رؤى وتفاصيل مهمة للرجوع إليها.`;
-      }
+        // Score based on keyword density
+        sentWords.forEach((word) => {
+          if (wordFreq[word]) {
+            score += wordFreq[word];
+          }
+        });
 
-      // Add sentiment analysis hint
+        // Boost sentences at the beginning and end
+        const index = sentences.indexOf(sentence);
+        if (index < 2 || index >= sentences.length - 2) {
+          score *= 1.3;
+        }
+
+        // Boost sentences with certain patterns
+        if (
+          sentence.includes("أهم") ||
+          sentence.includes("خلاصة") ||
+          sentence.includes("نتيجة") ||
+          sentence.includes("important") ||
+          sentence.includes("summary") ||
+          sentence.includes("conclusion")
+        ) {
+          score *= 1.5;
+        }
+
+        // Penalize very short or very long sentences
+        if (sentWords.length < 5 || sentWords.length > 30) {
+          score *= 0.7;
+        }
+
+        return { sentence: sentence.trim(), score, length: sentWords.length };
+      });
+
+      // Get top sentences for summary
+      const topSentences = sentenceScores
+        .sort((a, b) => b.score - a.score)
+        .slice(0, Math.min(3, Math.ceil(sentences.length * 0.3)))
+        .sort(
+          (a, b) =>
+            sentences.indexOf(a.sentence) - sentences.indexOf(b.sentence)
+        )
+        .map((item) => item.sentence);
+
+      // Content structure analysis
+      const hasLists = /[•\-\*]\s/.test(content) || /\d+\.\s/.test(content);
+      const hasQuestions = /[؟?]/g.test(content);
+      const hasNumbers = /\d+/g.test(content);
+      const hasUrls = /https?:\/\//.test(content);
+      const hasHashtags = /#\w+/.test(content);
+
+      // Sentiment analysis with expanded vocabulary
       const positiveWords = words.filter((word) =>
         [
           "جيد",
@@ -535,12 +680,45 @@ const App = () => {
           "مهم",
           "ناجح",
           "إيجابي",
+          "حلو",
+          "جميل",
+          "ممكن",
+          "سهل",
+          "واضح",
+          "مؤكد",
+          "صحيح",
+          "فائدة",
+          "نجح",
+          "تقدم",
+          "تحسن",
+          "فرصة",
+          "حل",
+          "إنجاز",
+          "تطوير",
           "good",
           "great",
           "excellent",
           "amazing",
           "successful",
           "positive",
+          "perfect",
+          "wonderful",
+          "fantastic",
+          "awesome",
+          "helpful",
+          "useful",
+          "important",
+          "clear",
+          "easy",
+          "simple",
+          "effective",
+          "efficient",
+          "solution",
+          "opportunity",
+          "achievement",
+          "progress",
+          "improvement",
+          "benefit",
         ].includes(word)
       ).length;
 
@@ -552,21 +730,129 @@ const App = () => {
           "خطأ",
           "فشل",
           "سلبي",
+          "مستحيل",
+          "معقد",
+          "غامض",
+          "خطر",
+          "ضرر",
+          "عائق",
+          "تحدي",
+          "أزمة",
+          "قلق",
+          "خوف",
+          "ضغط",
+          "عجز",
+          "نقص",
           "bad",
           "difficult",
           "problem",
           "error",
           "failure",
           "negative",
+          "hard",
+          "complex",
+          "impossible",
+          "wrong",
+          "issue",
+          "challenge",
+          "crisis",
+          "concern",
+          "worry",
+          "stress",
+          "lack",
+          "missing",
+          "obstacle",
+          "barrier",
         ].includes(word)
       ).length;
 
-      if (positiveWords > negativeWords && positiveWords > 0) {
-        summary += " التوجه العام للملاحظة إيجابي.";
-      } else if (negativeWords > positiveWords && negativeWords > 0) {
-        summary += " تتضمن تحديات أو مشاكل تحتاج متابعة.";
+      // Generate comprehensive summary
+      let summary = "";
+
+      // Main summary based on content length and structure
+      if (wordCount < 100) {
+        summary = `📝 **ملخص سريع:**\n${topSentences
+          .slice(0, 1)
+          .join(" ")}\n\n`;
+        summary += `🔑 **الكلمات المفتاحية:** ${topKeywords
+          .slice(0, 3)
+          .join("، ")}\n`;
+        summary += `📊 **التفاصيل:** ${wordCount} كلمة، ${sentences.length} جملة`;
+      } else if (wordCount < 300) {
+        summary = `📝 **الملخص الأساسي:**\n${topSentences
+          .slice(0, 2)
+          .join(" ")}\n\n`;
+        summary += `💡 **النقاط المهمة:**\n`;
+        if (topSentences.length > 2) {
+          summary += `• ${topSentences[2]}\n`;
+        }
+        summary += `\n🔑 **المواضيع الرئيسية:** ${topKeywords
+          .slice(0, 4)
+          .join("، ")}\n`;
+        summary += `📊 **الإحصائيات:** ${wordCount} كلمة، ${sentences.length} جملة، ${paragraphs.length} فقرة`;
+      } else {
+        summary = `📝 **الملخص الشامل:**\n${topSentences.join(" ")}\n\n`;
+
+        summary += `💡 **النقاط الرئيسية:**\n`;
+        paragraphs.slice(0, 3).forEach((para, i) => {
+          const paraWords = para.split(/\s+/).slice(0, 15).join(" ");
+          summary += `• ${paraWords}${
+            para.split(/\s+/).length > 15 ? "..." : ""
+          }\n`;
+        });
+
+        summary += `\n🔑 **المواضيع المركزية:** ${topKeywords.join("، ")}\n`;
+        summary += `📊 **تحليل المحتوى:** ${wordCount} كلمة، ${sentences.length} جملة، ${paragraphs.length} فقرة\n`;
+        summary += `📈 **متوسط طول الجملة:** ${Math.round(
+          avgSentenceLength
+        )} كلمة`;
       }
 
+      // Add content features
+      const features = [];
+      if (hasLists) features.push("📋 يحتوي على قوائم");
+      if (hasQuestions) features.push("❓ يتضمن أسئلة");
+      if (hasNumbers) features.push("🔢 يحتوي على أرقام");
+      if (hasUrls) features.push("🔗 يتضمن روابط");
+      if (hasHashtags) features.push("🏷️ يحتوي على هاشتاغ");
+
+      if (features.length > 0) {
+        summary += `\n\n🔍 **خصائص المحتوى:** ${features.join("، ")}`;
+      }
+
+      // Enhanced sentiment analysis
+      const totalSentimentWords = positiveWords + negativeWords;
+      if (totalSentimentWords > 0) {
+        const positivePercent = Math.round(
+          (positiveWords / totalSentimentWords) * 100
+        );
+        summary += `\n\n🎭 **تحليل المشاعر:** `;
+
+        if (positivePercent >= 70) {
+          summary += `إيجابي بقوة (${positivePercent}% إيجابي) ✨`;
+        } else if (positivePercent >= 55) {
+          summary += `إيجابي (${positivePercent}% إيجابي) 😊`;
+        } else if (positivePercent >= 45) {
+          summary += `متوازن (${positivePercent}% إيجابي) ⚖️`;
+        } else if (positivePercent >= 30) {
+          summary += `سلبي نسبياً (${100 - positivePercent}% سلبي) 😐`;
+        } else {
+          summary += `سلبي (${100 - positivePercent}% سلبي) ⚠️`;
+        }
+      }
+
+      // Reading time estimation
+      const readingTime = Math.ceil(wordCount / 200); // Average reading speed: 200 words per minute
+      summary += `\n\n⏱️ **وقت القراءة المقدر:** ${readingTime} دقيقة`;
+
+      // Complexity analysis
+      if (avgSentenceLength > 20) {
+        summary += `\n📚 **مستوى التعقيد:** متقدم (جمل طويلة ومعقدة)`;
+      } else if (avgSentenceLength > 15) {
+        summary += `\n📖 **مستوى التعقيد:** متوسط (جمل متوسطة الطول)`;
+      } else {
+        summary += `\n📄 **مستوى التعقيد:** بسيط (جمل قصيرة وواضحة)`;
+      }
       const updatedNotes = notes.map((n) =>
         n.id === noteId ? { ...n, summary, lastSummarized: new Date() } : n
       );
